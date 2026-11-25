@@ -1,7 +1,4 @@
-/**
- * Payment records are created in Phase 9, so these helpers tolerate the small
- * field-name differences between list endpoints and future checkout records.
- */
+/** Helpers for the payment fields shared by list endpoints and checkout records. */
 export const paymentServiceTitle = (payment) =>
   payment?.serviceTitle ||
   payment?.bookingTitle ||

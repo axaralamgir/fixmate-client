@@ -30,7 +30,7 @@ const NEXT_STEPS = [
   {
     icon: CreditCard,
     title: "Review payment history",
-    description: "Completed jobs can be paid here; Stripe checkout arrives in the next phase.",
+    description: "Review receipts for completed jobs paid through secure Stripe checkout.",
     phase: "7",
     href: "/dashboard/customer/payments",
     actionLabel: "Payment history",

@@ -19,7 +19,7 @@ export default function AdminTransactionsManager({ initialPayments = [], totalRe
         </p>
         <h1 className="mt-2 font-heading text-3xl font-extrabold">Transactions</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Read-only payment records across the platform. Stripe checkout is enabled in Phase 9.
+          Read-only payment records across the platform, confirmed by Stripe checkout.
         </p>
       </div>
 

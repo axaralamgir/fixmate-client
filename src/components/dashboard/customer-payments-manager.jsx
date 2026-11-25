@@ -15,7 +15,7 @@ export default function CustomerPaymentsManager({ initialPayments = [] }) {
         </p>
         <h1 className="mt-2 font-heading text-3xl font-extrabold">Payment history</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          A read-only record of your repair payments. Checkout goes live in the next phase.
+          A read-only record of payments confirmed through Stripe checkout.
         </p>
       </div>
 
@@ -23,7 +23,7 @@ export default function CustomerPaymentsManager({ initialPayments = [] }) {
         columns={columns}
         data={initialPayments}
         emptyTitle="No payments yet"
-        emptyDescription="Completed jobs will appear here once Stripe checkout is enabled in Phase 9."
+        emptyDescription="Paid jobs will appear here after you complete Stripe checkout."
         renderCardHeader={(payment) => (
           <p className="font-heading text-base font-semibold">
             {paymentServiceTitle(payment)}

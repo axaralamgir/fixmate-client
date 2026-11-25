@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CreditCard, House, Info } from "lucide-react";
 
+import CheckoutButton from "@/components/payment/checkout-button";
 import ButtonLink from "@/components/shared/button-link";
 import {
   BookingStatusBadge,
@@ -27,6 +28,8 @@ export default async function PaymentPage({ params }) {
   if (!booking) {
     notFound();
   }
+
+  const canPay = booking.status === "completed" && booking.paymentStatus === "unpaid";
 
   return (
     <main id="main" className="container-page flex-1 py-10">
@@ -82,13 +85,18 @@ export default async function PaymentPage({ params }) {
               </div>
             </dl>
 
-            <div className="flex items-start gap-3 rounded-lg bg-muted/60 p-4 text-sm">
-              <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-              <p className="text-muted-foreground">
-                Stripe checkout is enabled in Phase 9. This reserved page is read-only and does not
-                mark the booking as paid.
-              </p>
-            </div>
+            {canPay ? (
+              <CheckoutButton bookingId={booking.id} amount={bookingAmount(booking)} />
+            ) : (
+              <div className="flex items-start gap-3 rounded-lg bg-muted/60 p-4 text-sm">
+                <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                <p className="text-muted-foreground">
+                  {booking.paymentStatus === "paid"
+                    ? "This job has already been paid. View your payment history for the receipt."
+                    : "Payment opens when the technician marks this job as completed."}
+                </p>
+              </div>
+            )}
 
             <div className="flex flex-wrap gap-2">
               <ButtonLink href="/dashboard/customer/bookings" variant="outline">
@@ -102,10 +110,12 @@ export default async function PaymentPage({ params }) {
           </CardContent>
         </Card>
 
-        <p className="flex items-center gap-2 text-xs text-muted-foreground">
-          <CreditCard className="size-3.5" aria-hidden="true" />
-          No card details are collected on this page yet.
-        </p>
+        {canPay ? (
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            <CreditCard className="size-3.5" aria-hidden="true" />
+            Card details are entered on Stripe&apos;s secure checkout page, never on FixMate.
+          </p>
+        ) : null}
       </div>
     </main>
   );
