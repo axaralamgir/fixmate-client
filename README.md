@@ -37,6 +37,25 @@ All management data comes from protected Express endpoints using the Better
 Auth JWT from `/api/auth/token`. Page-level `requireRole` checks keep the wrong
 role out of the UI; Express independently checks the token, role and ownership.
 
+## Phase 6 booking tools
+
+### Customer
+
+- `/services/[id]/request` — customer-only request form. Name and email are
+  read-only from the authenticated session; phone, address, preferred date and
+  problem description are validated locally and again by Express. The service
+  and technician summary is snapshotted at submission time.
+- `/dashboard/customer/bookings` — server-rendered list of only the signed-in
+  customer's bookings with status, payment status, saved service details and a
+  cancel action for `requested` bookings only. Cancellation uses a confirmation
+  dialog and Sonner feedback.
+- Logged-out visitors are sent to `/sign-in?redirectTo=...`; only same-site
+  paths are accepted, so external or protocol-relative targets are discarded.
+  Users of another role are redirected to their own dashboard before the form
+  renders.
+- Express rejects duplicate active requests for the same service with a 409
+  response; the form displays that server message alongside field errors.
+
 ## Cache invalidation
 
 Public service pages are cached with the `services` tag. Express calls
