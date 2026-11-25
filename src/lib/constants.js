@@ -1,3 +1,15 @@
+export const ROLE_DASHBOARD = {
+  customer: "/dashboard/customer",
+  technician: "/dashboard/technician",
+  admin: "/dashboard/admin",
+};
+
+export const ROLE_LABELS = {
+  customer: "Customer",
+  technician: "Technician",
+  admin: "Administrator",
+};
+
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
