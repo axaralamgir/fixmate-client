@@ -1,0 +1,28 @@
+const SERVICE_IMAGES = {
+  Smartphone: "/images/services/smartphone.svg",
+  "Laptop & PC": "/images/services/laptop.svg",
+  AC: "/images/services/ac.svg",
+  Refrigerator: "/images/services/refrigerator.svg",
+  TV: "/images/services/tv.svg",
+  "Washing Machine": "/images/services/washing-machine.svg",
+  Electrical: "/images/services/electrical.svg",
+};
+
+/** Prices are always shown as BDT with no decimals. */
+export function formatPrice(value) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "Price on request";
+
+  return `৳${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount)}`;
+}
+
+/**
+ * Service images may be missing while a listing is new. Only local paths are
+ * rendered through next/image; anything else falls back to a category image.
+ */
+export function serviceImage(service) {
+  const image = typeof service?.image === "string" ? service.image.trim() : "";
+  if (image.startsWith("/images/")) return image;
+
+  return SERVICE_IMAGES[service?.category] ?? "/images/services/smartphone.svg";
+}
