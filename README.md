@@ -78,8 +78,7 @@ role out of the UI; Express independently checks the token, role and ownership.
   bookings; Stripe checkout is enabled in Phase 9.
 - Technician: `/dashboard/technician` totals owned services and pending
   requests. `/dashboard/technician/requests` lists only assigned bookings with
-  status filters. Status actions are intentionally deferred to Phase 8 so no
-  invalid actions are rendered early.
+  status filters and the valid actions for each status (Phase 8).
 - Admin: `/dashboard/admin` totals users, technicians, pending services and
   revenue. `/dashboard/admin/users` changes roles with a confirmation dialog
   and locks the signed-in admin's own row. Service approval,
@@ -89,6 +88,21 @@ role out of the UI; Express independently checks the token, role and ownership.
 All dashboard reads and writes go through protected Express endpoints using the
 Better Auth JWT. The server re-checks role and ownership even when a request is
 tampered with; page-level guards only shape the UI.
+
+## Phase 8 job status management
+
+- `/dashboard/technician/requests` renders only the actions allowed by the
+  current status: Accept/Reject for `requested`, Start job for `accepted` and
+  Complete for `in-progress`. Terminal bookings have no action controls.
+- Every action calls a dedicated `PATCH /bookings/technician/:id/...` endpoint;
+  the client never sends a chosen status. Reject uses a confirmation dialog.
+- Complete opens a dialog that requires a final amount greater than zero before
+  calling the server. The saved `finalAmount` replaces the original estimate in
+  customer, technician, admin and checkout amount displays.
+- Customer cancellation remains limited to `requested`, and `Pay Now` remains
+  limited to `completed` + `unpaid`. Payment status never changes in Phase 8.
+- `DataCollection` action cells are desktop-only and render once in each mobile
+  card footer, so the same booking is not actionable twice in one layout.
 
 ## Cache invalidation
 
