@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Washing machine repair">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eff6ff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect x="270" y="60" width="260" height="390" rx="26" fill="#1e3a8a"/>
+  <rect x="292" y="82" width="216" height="70" rx="12" fill="#eff6ff"/>
+  <circle cx="400" cy="300" r="105" fill="#eff6ff"/>
+  <circle cx="400" cy="300" r="75" fill="#bfdbfe"/>
+  <circle cx="400" cy="300" r="48" fill="#eff6ff"/>
+  <circle cx="470" cy="112" r="14" fill="#f59e0b"/>
+  <rect x="310" y="105" width="90" height="12" rx="6" fill="#93c5fd"/>
+</svg>

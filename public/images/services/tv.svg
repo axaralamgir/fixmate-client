@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Television repair">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eff6ff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect x="150" y="100" width="500" height="290" rx="22" fill="#1e3a8a"/>
+  <rect x="172" y="122" width="456" height="246" rx="10" fill="#eff6ff"/>
+  <path d="M360 415h80l18 35H342z" fill="#1d4ed8"/>
+  <rect x="300" y="450" width="200" height="12" rx="6" fill="#1e3a8a"/>
+  <path d="M330 245l40 40 90-105" fill="none" stroke="#2563eb" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="640" cy="150" r="28" fill="#fbbf24" opacity=".7"/>
+</svg>
