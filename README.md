@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# FixMate client
 
-## Getting Started
+Next.js App Router frontend for the FixMate repair marketplace. This repo uses
+JavaScript only, Tailwind CSS and shadcn/ui primitives on Base UI.
 
-First, run the development server:
+## Getting started
 
 ```bash
+npm install
+# copy .env.example to .env.local and fill in MongoDB, auth and API values
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- App: http://localhost:3000
+- Express API: `NEXT_PUBLIC_API_URL` (default `http://localhost:5000/api`)
+- Admin seed: `npm run seed:admin`
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Phase 5 role tools
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Technician
 
-## Learn More
+- `/dashboard/technician/services` — list owned services with counts, edit,
+  delete confirmation and an availability toggle.
+- `/dashboard/technician/services/new` — add a service with validated fields.
+  The file input uploads through Express to ImgBB; technician name and email
+  are read from the authenticated session and cannot be edited.
+- `/dashboard/technician/services/[id]/edit` — prefilled edit form. Saving any
+  listing change returns it to `pending` approval.
 
-To learn more about Next.js, take a look at the following resources:
+### Admin
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `/dashboard/admin/services` — review all services with pending-first order
+  and `pending` / `approved` / `rejected` / `all` filters. Approve or reject a
+  listing from the card actions.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+All management data comes from protected Express endpoints using the Better
+Auth JWT from `/api/auth/token`. Page-level `requireRole` checks keep the wrong
+role out of the UI; Express independently checks the token, role and ownership.
 
-## Deploy on Vercel
+## Cache invalidation
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Public service pages are cached with the `services` tag. Express calls
+`POST /api/revalidate` with `REVALIDATE_SECRET` after approval, rejection, edit,
+availability and deletion changes, so hidden listings do not linger in the
+public cache. The secret must match `server/.env`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Scripts
+
+| Command             | Description                      |
+| ------------------- | -------------------------------- |
+| `npm run dev`       | Start the Next.js dev server     |
+| `npm run build`     | Production build                 |
+| `npm run lint`      | ESLint                           |
+| `npm run seed:admin`| Create/promote the admin account |
