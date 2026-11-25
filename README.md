@@ -8,12 +8,15 @@ JavaScript only, Tailwind CSS and shadcn/ui primitives on Base UI.
 ```bash
 npm install
 # copy .env.example to .env.local and fill in MongoDB, auth and API values
+npm run seed:admin   # optional: admin account
+npm run seed:demo    # optional: connected examiner data
+# or: npm run seed:all
 npm run dev
 ```
 
 - App: http://localhost:3000
 - Express API: `NEXT_PUBLIC_API_URL` (default `http://localhost:5000/api`)
-- Admin seed: `npm run seed:admin`
+- Seeds: `npm run seed:admin`, `npm run seed:demo`, `npm run seed:all`
 
 ## Phase 5 role tools
 
@@ -139,6 +142,43 @@ Live checkout requires `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in
   service, changing sort preserves category/mode/search, and reloading the page
   keeps the same URL and form values with no console errors.
 
+## Phase 11 loading, errors and demo data
+
+- Route-level skeletons render for `/services`, `/services/[id]` and the
+  dashboard; a generic `PageSkeleton` covers other public segments. A root-level
+  skeleton was deliberately omitted because it would mask pages that opt out of
+  instant streaming with `instant = false`.
+- `error.js` boundaries cover the root, public segment and dashboard segment,
+  with a `global-error.js` fallback for root layout failures. All use the shared
+  `ErrorContent` component with a retry action.
+- The custom 404 uses `notFoundContent` and was verified at
+  `/does-not-exist-phase11`. Sonner toasts, empty states and confirmation dialogs
+  were confirmed across the booking, service, review and user managers.
+- Browser QA signed in as customer, technician and admin, reloaded a private
+  route to confirm the session persists, and confirmed that direct navigation to
+  another role's dashboard redirects to the correct workspace. Signup validation
+  messages were verified in the form.
+- `/services` and `/dashboard/admin` were checked at 390 px, 768 px and 1440 px:
+  no horizontal overflow, correct mobile navigation visibility and responsive
+  grids.
+
+### Examiner accounts
+
+`npm run seed:all` is idempotent and creates the admin plus this connected
+dataset: five users (three customers, two technicians), 14 approved services
+across all seven categories, two pending services, eight bookings across six
+statuses, and one paid payment. A second completed booking is left unpaid so
+Stripe checkout can be tested.
+
+| Role       | Email                        | Password         |
+| ---------- | ---------------------------- | ---------------- |
+| Admin      | `admin@fixmate.app`          | `Admin@12345`    |
+| Customer   | `demo.customer@fixmate.app`  | `Customer@123`   |
+| Customer   | `demo.customer2@fixmate.app` | `Customer@123`   |
+| Customer   | `demo.customer3@fixmate.app` | `Customer@123`   |
+| Technician | `demo.tech1@fixmate.app`     | `Technician@123` |
+| Technician | `demo.tech2@fixmate.app`     | `Technician@123` |
+
 ## Cache invalidation
 
 Public service pages are cached with the `services` tag. Express calls
@@ -154,3 +194,5 @@ public cache. The secret must match `server/.env`.
 | `npm run build`     | Production build                 |
 | `npm run lint`      | ESLint                           |
 | `npm run seed:admin`| Create/promote the admin account |
+| `npm run seed:demo` | Create/refresh connected demo data |
+| `npm run seed:all`  | Run admin + demo seeds in order |
