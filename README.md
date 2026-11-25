@@ -56,6 +56,40 @@ role out of the UI; Express independently checks the token, role and ownership.
 - Express rejects duplicate active requests for the same service with a 409
   response; the form displays that server message alongside field errors.
 
+## Phase 7 role dashboards
+
+### Shared shell
+
+- The dashboard layout renders a role-generated sidebar with a desktop
+  icon-only collapse and a mobile Sheet menu. The top bar shows the Home link,
+  avatar, name and role label.
+- `StatCard`, `DataCollection` and shared booking/payment/approval badges keep
+  every role's overview and list pages consistent on desktop and mobile.
+- `/dashboard/profile` is available to all roles. Name, phone, area, bio and
+  photo are editable; email and role stay read-only. Profile photos use the same
+  server-side ImgBB upload route as service images, and a successful save
+  refreshes the Better Auth session and page data.
+
+### Role tools
+
+- Customer: `/dashboard/customer` shows server-read request totals; bookings,
+  payment history and the reserved `/payment/[bookingId]` page stay scoped to
+  the signed-in customer. `Pay Now` appears only for `completed` + `unpaid`
+  bookings; Stripe checkout is enabled in Phase 9.
+- Technician: `/dashboard/technician` totals owned services and pending
+  requests. `/dashboard/technician/requests` lists only assigned bookings with
+  status filters. Status actions are intentionally deferred to Phase 8 so no
+  invalid actions are rendered early.
+- Admin: `/dashboard/admin` totals users, technicians, pending services and
+  revenue. `/dashboard/admin/users` changes roles with a confirmation dialog
+  and locks the signed-in admin's own row. Service approval,
+  `/dashboard/admin/bookings` and `/dashboard/admin/transactions` remain
+  server-authorized.
+
+All dashboard reads and writes go through protected Express endpoints using the
+Better Auth JWT. The server re-checks role and ownership even when a request is
+tampered with; page-level guards only shape the UI.
+
 ## Cache invalidation
 
 Public service pages are cached with the `services` tag. Express calls
