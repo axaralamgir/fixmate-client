@@ -9,7 +9,7 @@ import {
 } from "@/components/dashboard/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDate, formatPrice } from "@/lib/format";
+import { bookingAmount, formatDate, formatPrice } from "@/lib/format";
 import { getCustomerBookings } from "@/lib/managed-bookings";
 import { requireRole } from "@/lib/session";
 
@@ -77,7 +77,7 @@ export default async function PaymentPage({ params }) {
               <div>
                 <dt className="text-xs text-muted-foreground">Amount due</dt>
                 <dd className="font-heading text-lg font-bold text-primary">
-                  {formatPrice(booking.amount)}
+                  {formatPrice(bookingAmount(booking))}
                 </dd>
               </div>
             </dl>

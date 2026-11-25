@@ -28,6 +28,17 @@ export function formatPrice(value) {
   return `৳${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount)}`;
 }
 
+/** A completed job's agreed final amount supersedes the original estimate. */
+export function bookingAmount(booking) {
+  const finalAmount = booking?.finalAmount;
+  if (finalAmount !== null && finalAmount !== undefined && finalAmount !== "") {
+    const value = Number(finalAmount);
+    if (Number.isFinite(value)) return value;
+  }
+
+  return Number(booking?.amount);
+}
+
 /**
  * Service images may be a local demo asset or an ImgBB URL returned by the
  * upload API. Anything else falls back to a safe category illustration.

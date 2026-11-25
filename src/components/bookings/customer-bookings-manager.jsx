@@ -24,7 +24,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cancelMyBooking, getMyBookings } from "@/lib/booking-api";
-import { formatPrice, serviceImage } from "@/lib/format";
+import { bookingAmount, formatPrice, serviceImage } from "@/lib/format";
 
 const formatDate = (value) => {
   if (!value) return "—";
@@ -160,7 +160,7 @@ export default function CustomerBookingsManager({ initialBookings = [] }) {
                     {booking.technicianName} · {booking.serviceMode}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-primary">
-                    {formatPrice(booking.amount)}
+                    {formatPrice(bookingAmount(booking))}
                   </p>
                 </div>
               </div>

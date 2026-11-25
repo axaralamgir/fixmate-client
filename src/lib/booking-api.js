@@ -36,3 +36,28 @@ export async function cancelMyBooking(id) {
   });
   return payload.data;
 }
+
+/** Status changes are endpoint-specific so a client cannot choose an arbitrary status. */
+const transitionTechnicianBooking = (id, action, body) => {
+  const path = `/bookings/technician/${encodeURIComponent(id)}/${action}`;
+  return authenticatedRequest(path, {
+    method: "PATCH",
+    ...(body === undefined ? {} : { body }),
+  }).then((payload) => payload.data);
+};
+
+export function acceptTechnicianBooking(id) {
+  return transitionTechnicianBooking(id, "accept");
+}
+
+export function rejectTechnicianBooking(id) {
+  return transitionTechnicianBooking(id, "reject");
+}
+
+export function startTechnicianBooking(id) {
+  return transitionTechnicianBooking(id, "in-progress");
+}
+
+export function completeTechnicianBooking(id, finalAmount) {
+  return transitionTechnicianBooking(id, "complete", { finalAmount });
+}

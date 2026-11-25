@@ -29,6 +29,7 @@ export default function DataCollection({
   renderCardFooter,
   className,
 }) {
+  const mobileColumns = columns.filter((column) => !column.tableOnly);
   const keyFor = (row, index) =>
     rowKey ? rowKey(row, index) : row?.id ?? row?._id ?? index;
 
@@ -84,18 +85,20 @@ export default function DataCollection({
       </Card>
 
       <div className={cn("grid gap-3 md:hidden", className)}>
-        {data.map((row, index) => (
+        {data.map((row, index) => {
+          const footer = renderCardFooter ? renderCardFooter(row) : null;
+          return (
           <Card size="sm" key={keyFor(row, index)}>
             <CardHeader>
               {renderCardHeader ? (
                 renderCardHeader(row)
               ) : (
-                <CardTitle>{cell(columns[0] ?? { key: "id" }, row)}</CardTitle>
+                <CardTitle>{cell(mobileColumns[0] ?? { key: "id" }, row)}</CardTitle>
               )}
             </CardHeader>
             <CardContent>
               <dl className="space-y-2 text-sm">
-                {columns.slice(1).map((column) => (
+                {mobileColumns.slice(1).map((column) => (
                   <div key={column.key} className="flex items-start justify-between gap-4">
                     <dt className="shrink-0 text-xs text-muted-foreground">{column.label}</dt>
                     <dd className="min-w-0 text-right font-medium">{cell(column, row)}</dd>
@@ -103,11 +106,12 @@ export default function DataCollection({
                 ))}
               </dl>
             </CardContent>
-            {renderCardFooter ? (
-              <CardFooter className="justify-end">{renderCardFooter(row)}</CardFooter>
+            {footer ? (
+              <CardFooter className="justify-end">{footer}</CardFooter>
             ) : null}
           </Card>
-        ))}
+          );
+        })}
       </div>
     </>
   );

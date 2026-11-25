@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getAdminBookings } from "@/lib/booking-api";
 import { BOOKING_STATUSES } from "@/lib/constants";
-import { formatDate, formatPrice } from "@/lib/format";
+import { bookingAmount, formatDate, formatPrice } from "@/lib/format";
 
 const FILTERS = ["all", ...BOOKING_STATUSES];
 
@@ -73,7 +73,9 @@ export default function AdminBookingsManager({ initialBookings = [] }) {
     {
       key: "amount",
       label: "Amount",
-      render: (booking) => <span className="font-semibold text-primary">{formatPrice(booking.amount)}</span>,
+      render: (booking) => (
+        <span className="font-semibold text-primary">{formatPrice(bookingAmount(booking))}</span>
+      ),
     },
     {
       key: "createdAt",
