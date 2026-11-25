@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { LayoutDashboard, LogOut, UserRound } from "lucide-react";
 
 import { useSignOut } from "@/hooks/use-sign-out";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -64,6 +64,10 @@ export default function UserMenu({ user, showName = false, className }) {
         <DropdownMenuItem render={<Link href={ROLE_DASHBOARD[user.role] || "/dashboard"} />}>
           <LayoutDashboard />
           My dashboard
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/dashboard/profile" />}>
+          <UserRound />
+          Update Profile
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={signOut} disabled={signingOut} variant="destructive">

@@ -1,4 +1,4 @@
-import DashboardHeader from "@/components/dashboard/dashboard-header";
+import DashboardShell from "@/components/dashboard/dashboard-shell";
 import { requireSession } from "@/lib/session";
 
 // The dashboard reads the session from the request, so it intentionally
@@ -8,15 +8,5 @@ export const instant = false;
 export default async function DashboardLayout({ children }) {
   const session = await requireSession();
 
-  return (
-    <div className="flex min-h-screen flex-col bg-muted/30">
-      <DashboardHeader user={session.user} />
-      <main id="main" className="container-page flex-1 py-10">
-        {children}
-      </main>
-      <footer className="border-t border-border/70 py-5 text-center text-xs text-muted-foreground">
-        FixMate · Secure, role-protected workspace
-      </footer>
-    </div>
-  );
+  return <DashboardShell user={session.user}>{children}</DashboardShell>;
 }

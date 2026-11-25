@@ -12,7 +12,7 @@ const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
  * checked the role with requireRole; Express re-checks the role and ownership
  * from this token before returning any data.
  */
-export async function fetchManaged(path) {
+export async function fetchManagedPayload(path) {
   const tokenResult = await auth.api.getToken({ headers: await headers() });
   const token = tokenResult?.token ?? tokenResult?.data?.token;
 
@@ -30,5 +30,11 @@ export async function fetchManaged(path) {
     throw new Error(payload.message || "Could not load protected data.");
   }
 
-  return payload.data || [];
+  return payload;
+}
+
+/** Convenience wrapper for endpoints whose useful response is `data`. */
+export async function fetchManaged(path) {
+  const payload = await fetchManagedPayload(path);
+  return Array.isArray(payload.data) ? payload.data : [];
 }

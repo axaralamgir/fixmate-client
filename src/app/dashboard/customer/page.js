@@ -2,6 +2,9 @@ import { CalendarCheck, ClipboardList, CreditCard } from "lucide-react";
 
 import AccountSummary from "@/components/dashboard/account-summary";
 import RoadmapCard from "@/components/dashboard/roadmap-card";
+import StatCard from "@/components/dashboard/stat-card";
+import { ACTIVE_BOOKING_STATUSES } from "@/lib/constants";
+import { getCustomerBookings } from "@/lib/managed-bookings";
 import { requireRole } from "@/lib/session";
 
 export const metadata = { title: "Customer dashboard" };
@@ -26,15 +29,23 @@ const NEXT_STEPS = [
   },
   {
     icon: CreditCard,
-    title: "Pay securely after completion",
-    description: "Review the final amount and complete payment once the job is done.",
-    phase: "8",
+    title: "Review payment history",
+    description: "Completed jobs can be paid here; Stripe checkout arrives in the next phase.",
+    phase: "7",
+    href: "/dashboard/customer/payments",
+    actionLabel: "Payment history",
   },
 ];
 
 export default async function CustomerDashboard() {
   const session = await requireRole("customer");
+  const bookings = await getCustomerBookings();
   const firstName = session.user.name.split(/\s+/)[0];
+
+  const active = bookings.filter((booking) =>
+    ACTIVE_BOOKING_STATUSES.includes(booking.status),
+  ).length;
+  const completed = bookings.filter((booking) => booking.status === "completed").length;
 
   return (
     <div className="space-y-8">
@@ -44,10 +55,36 @@ export default async function CustomerDashboard() {
         </p>
         <h1 className="mt-2 font-heading text-3xl font-extrabold">Hello, {firstName} 👋</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Your account is ready. FixMate keeps every repair request, technician and payment in one
-          secure place — and this page is already protected by your server-side session.
+          Your repair requests, technicians and payments stay in one secure place — every figure
+          below comes from your server-verified account.
         </p>
       </div>
+
+      <section aria-label="Booking summary">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <StatCard
+            label="Total requests"
+            value={bookings.length}
+            icon={ClipboardList}
+            href="/dashboard/customer/bookings"
+            actionLabel="View all"
+          />
+          <StatCard
+            label="Active jobs"
+            value={active}
+            icon={CalendarCheck}
+            href="/dashboard/customer/bookings"
+            actionLabel="Track jobs"
+          />
+          <StatCard
+            label="Completed jobs"
+            value={completed}
+            icon={CreditCard}
+            href="/dashboard/customer/bookings"
+            actionLabel="Review"
+          />
+        </div>
+      </section>
 
       <AccountSummary user={session.user} />
 

@@ -2,9 +2,14 @@
 
 import { useCallback, useState } from "react";
 import Image from "next/image";
-import { CalendarDays, Loader2, Plus } from "lucide-react";
+import { CalendarDays, CreditCard, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 
+import StatCard from "@/components/dashboard/stat-card";
+import {
+  BookingStatusBadge,
+  PaymentStatusBadge,
+} from "@/components/dashboard/status-badge";
 import ButtonLink from "@/components/shared/button-link";
 import {
   AlertDialog,
@@ -19,15 +24,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cancelMyBooking, getMyBookings } from "@/lib/booking-api";
-import { BOOKING_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/constants";
 import { formatPrice, serviceImage } from "@/lib/format";
-
-const statusVariant = (status) => {
-  if (status === "accepted" || status === "in-progress") return "default";
-  if (status === "rejected") return "destructive";
-  if (status === "completed") return "outline";
-  return "secondary";
-};
 
 const formatDate = (value) => {
   if (!value) return "—";
@@ -107,12 +104,7 @@ export default function CustomerBookingsManager({ initialBookings = [] }) {
           { label: "Active", value: counts.active },
           { label: "Completed", value: counts.completed },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-xl border border-border bg-card p-4">
-            <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-              {stat.label}
-            </p>
-            <p className="mt-1 font-heading text-2xl font-bold">{stat.value}</p>
-          </div>
+          <StatCard key={stat.label} label={stat.label} value={stat.value} />
         ))}
       </div>
 
@@ -157,12 +149,8 @@ export default function CustomerBookingsManager({ initialBookings = [] }) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={statusVariant(booking.status)}>
-                      {BOOKING_STATUS_LABELS[booking.status] || booking.status}
-                    </Badge>
-                    <Badge variant="outline">
-                      {PAYMENT_STATUS_LABELS[booking.paymentStatus] || booking.paymentStatus}
-                    </Badge>
+                    <BookingStatusBadge status={booking.status} />
+                    <PaymentStatusBadge status={booking.paymentStatus} />
                     <Badge variant="secondary">{booking.serviceCategory}</Badge>
                   </div>
                   <h2 className="mt-2 truncate font-heading text-base font-semibold">
@@ -210,6 +198,15 @@ export default function CustomerBookingsManager({ initialBookings = [] }) {
                     {busyId === booking.id ? <Loader2 className="animate-spin" /> : null}
                     Cancel request
                   </Button>
+                </div>
+              ) : null}
+
+              {booking.status === "completed" && booking.paymentStatus === "unpaid" ? (
+                <div className="flex justify-end border-t border-border/70 p-3">
+                  <ButtonLink href={`/payment/${booking.id}`} size="sm">
+                    <CreditCard />
+                    Pay Now
+                  </ButtonLink>
                 </div>
               ) : null}
             </article>

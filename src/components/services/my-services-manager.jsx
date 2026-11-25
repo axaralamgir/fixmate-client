@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import StatCard from "@/components/dashboard/stat-card";
 import ServiceStatusBadge from "@/components/services/service-status-badge";
 import ButtonLink from "@/components/shared/button-link";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -92,12 +93,7 @@ export default function MyServicesManager({ initialServices = [] }) {
           { label: "Approved", value: counts.approved },
           { label: "Available", value: counts.available },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-xl border border-border bg-card p-4">
-            <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-              {stat.label}
-            </p>
-            <p className="mt-1 font-heading text-2xl font-bold">{stat.value}</p>
-          </div>
+          <StatCard key={stat.label} label={stat.label} value={stat.value} />
         ))}
       </div>
 

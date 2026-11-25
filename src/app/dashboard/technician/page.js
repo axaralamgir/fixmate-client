@@ -2,12 +2,15 @@ import { ClipboardList, Plus, Wrench } from "lucide-react";
 
 import AccountSummary from "@/components/dashboard/account-summary";
 import RoadmapCard from "@/components/dashboard/roadmap-card";
+import StatCard from "@/components/dashboard/stat-card";
+import { getTechnicianBookings } from "@/lib/managed-bookings";
+import { getTechnicianServices } from "@/lib/managed-services";
 import { requireRole } from "@/lib/session";
 
 export const metadata = { title: "Technician dashboard" };
 export const instant = false;
 
-const NEXT_STEPS = [
+const QUICK_LINKS = [
   {
     icon: Wrench,
     title: "Manage your services",
@@ -26,15 +29,24 @@ const NEXT_STEPS = [
   },
   {
     icon: ClipboardList,
-    title: "Manage incoming jobs",
-    description: "Accept requests, update progress and set the final repair amount.",
+    title: "Review incoming jobs",
+    description: "See every assignment and its status. Job actions arrive with Phase 8.",
     phase: "7",
+    href: "/dashboard/technician/requests",
+    actionLabel: "Manage requests",
   },
 ];
 
 export default async function TechnicianDashboard() {
   const session = await requireRole("technician");
+  const [services, bookings] = await Promise.all([
+    getTechnicianServices(),
+    getTechnicianBookings(),
+  ]);
   const firstName = session.user.name.split(/\s+/)[0];
+
+  const approved = services.filter((service) => service.approvalStatus === "approved").length;
+  const pendingRequests = bookings.filter((booking) => booking.status === "requested").length;
 
   return (
     <div className="space-y-8">
@@ -49,6 +61,32 @@ export default async function TechnicianDashboard() {
         </p>
       </div>
 
+      <section aria-label="Service and request summary">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <StatCard
+            label="Total services"
+            value={services.length}
+            icon={Wrench}
+            href="/dashboard/technician/services"
+            actionLabel="View services"
+          />
+          <StatCard
+            label="Approved services"
+            value={approved}
+            icon={Plus}
+            href="/dashboard/technician/services"
+            actionLabel="View approved"
+          />
+          <StatCard
+            label="Pending requests"
+            value={pendingRequests}
+            icon={ClipboardList}
+            href="/dashboard/technician/requests"
+            actionLabel="Review requests"
+          />
+        </div>
+      </section>
+
       <AccountSummary user={session.user} />
 
       <section>
@@ -57,8 +95,8 @@ export default async function TechnicianDashboard() {
           Service management is live. New listings wait for admin approval before going public.
         </p>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {NEXT_STEPS.map((step) => (
-            <RoadmapCard key={step.title} {...step} />
+          {QUICK_LINKS.map((link) => (
+            <RoadmapCard key={link.title} {...link} />
           ))}
         </div>
       </section>
