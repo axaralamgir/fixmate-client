@@ -17,12 +17,13 @@ export function formatPrice(value) {
 }
 
 /**
- * Service images may be missing while a listing is new. Only local paths are
- * rendered through next/image; anything else falls back to a category image.
+ * Service images may be a local demo asset or an ImgBB URL returned by the
+ * upload API. Anything else falls back to a safe category illustration.
  */
 export function serviceImage(service) {
   const image = typeof service?.image === "string" ? service.image.trim() : "";
   if (image.startsWith("/images/")) return image;
+  if (/^https:\/\/(?:i\.imgbb\.com|i\.ibb\.co)\//i.test(image)) return image;
 
   return SERVICE_IMAGES[service?.category] ?? "/images/services/smartphone.svg";
 }
