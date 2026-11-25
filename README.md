@@ -73,9 +73,9 @@ role out of the UI; Express independently checks the token, role and ownership.
 ### Role tools
 
 - Customer: `/dashboard/customer` shows server-read request totals; bookings,
-  payment history and the reserved `/payment/[bookingId]` page stay scoped to
-  the signed-in customer. `Pay Now` appears only for `completed` + `unpaid`
-  bookings; Stripe checkout is enabled in Phase 9.
+  payment history and `/payment/[bookingId]` stay scoped to the signed-in
+  customer. `Pay Now` appears only for `completed` + `unpaid` bookings and opens
+  server-created Stripe Checkout.
 - Technician: `/dashboard/technician` totals owned services and pending
   requests. `/dashboard/technician/requests` lists only assigned bookings with
   status filters and the valid actions for each status (Phase 8).
@@ -103,6 +103,27 @@ tampered with; page-level guards only shape the UI.
   limited to `completed` + `unpaid`. Payment status never changes in Phase 8.
 - `DataCollection` action cells are desktop-only and render once in each mobile
   card footer, so the same booking is not actionable twice in one layout.
+
+## Phase 9 Stripe checkout
+
+- `/payment/[bookingId]` is a customer-only confirmation page. It shows the
+  server-read `finalAmount` and renders the checkout button only when the job is
+  `completed` and still `unpaid`; already-paid or unfinished jobs show a status
+  message instead.
+- `CheckoutButton` calls `POST /api/payments/checkout` with only the booking ID,
+  then redirects to the URL returned by Stripe. Card details never enter the
+  Next.js app. Amount, currency, customer identity and metadata are all assigned
+  by Express.
+- `/payment/success?session_id=...` calls `GET /api/payments/verify` on mount and
+  shows the verified payment or a retryable error. Repeated verification is safe
+  because the server records each payment at most once.
+- `/payment/cancel?bookingId=...` explains that no charge was made and offers a
+  link back to the booking's checkout page.
+- Customer payment history and admin transactions now reflect verified Stripe
+  payments; no client-supplied payment status is ever written.
+
+Live checkout requires `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in
+`server/.env`; the client needs no Stripe key.
 
 ## Cache invalidation
 
