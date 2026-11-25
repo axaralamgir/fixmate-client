@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard } from "lucide-react";
+import { BadgeCheck, LayoutDashboard, Wrench } from "lucide-react";
 
 import Logo from "@/components/shared/logo";
 import UserMenu from "@/components/shared/user-menu";
@@ -10,9 +10,29 @@ import { Badge } from "@/components/ui/badge";
 import { ROLE_DASHBOARD, ROLE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
+const WORKSPACE_LINKS = {
+  technician: {
+    href: "/dashboard/technician/services",
+    label: "My services",
+    icon: Wrench,
+  },
+  admin: {
+    href: "/dashboard/admin/services",
+    label: "Approvals",
+    icon: BadgeCheck,
+  },
+};
+
 export default function DashboardHeader({ user }) {
   const pathname = usePathname();
   const overviewHref = ROLE_DASHBOARD[user.role] || "/dashboard";
+  const workspaceLink = WORKSPACE_LINKS[user.role];
+
+  const linkClass = (href) =>
+    cn(
+      "flex h-16 items-center gap-2 px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+      pathname === href && "text-foreground",
+    );
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
@@ -25,18 +45,21 @@ export default function DashboardHeader({ user }) {
           </Badge>
         </div>
 
-        <nav aria-label="Dashboard navigation" className="hidden sm:block">
-          <Link
-            href={overviewHref}
-            aria-current={pathname === overviewHref ? "page" : undefined}
-            className={cn(
-              "flex h-16 items-center gap-2 px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
-              pathname === overviewHref && "text-foreground",
-            )}
-          >
+        <nav aria-label="Dashboard navigation" className="hidden items-center gap-1 sm:flex">
+          <Link href={overviewHref} aria-current={pathname === overviewHref ? "page" : undefined} className={linkClass(overviewHref)}>
             <LayoutDashboard className="size-4" />
             Overview
           </Link>
+          {workspaceLink ? (
+            <Link
+              href={workspaceLink.href}
+              aria-current={pathname.startsWith(workspaceLink.href) ? "page" : undefined}
+              className={linkClass(workspaceLink.href)}
+            >
+              <workspaceLink.icon className="size-4" />
+              {workspaceLink.label}
+            </Link>
+          ) : null}
         </nav>
 
         <div className="flex items-center gap-3">

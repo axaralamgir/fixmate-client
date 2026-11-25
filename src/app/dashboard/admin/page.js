@@ -13,6 +13,8 @@ const NEXT_STEPS = [
     title: "Moderate service listings",
     description: "Approve or reject technician services before customers can see them.",
     phase: "5",
+    href: "/dashboard/admin/services",
+    actionLabel: "Review services",
   },
   {
     icon: ClipboardList,
@@ -50,7 +52,7 @@ export default async function AdminDashboard() {
       <section>
         <h2 className="font-heading text-lg font-semibold">Admin controls</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Moderation tools arrive with the application collections in later phases.
+          Service moderation is live; pending listings are reviewed first.
         </p>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {NEXT_STEPS.map((step) => (

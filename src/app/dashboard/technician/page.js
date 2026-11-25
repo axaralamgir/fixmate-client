@@ -1,4 +1,4 @@
-import { BadgeCheck, ClipboardList, Wrench } from "lucide-react";
+import { ClipboardList, Plus, Wrench } from "lucide-react";
 
 import AccountSummary from "@/components/dashboard/account-summary";
 import RoadmapCard from "@/components/dashboard/roadmap-card";
@@ -10,15 +10,19 @@ export const instant = false;
 const NEXT_STEPS = [
   {
     icon: Wrench,
-    title: "Publish your services",
-    description: "Create detailed listings with photos, pricing and service areas.",
+    title: "Manage your services",
+    description: "Edit listings, toggle availability and track admin approval status.",
     phase: "5",
+    href: "/dashboard/technician/services",
+    actionLabel: "My services",
   },
   {
-    icon: BadgeCheck,
-    title: "Get admin approval",
-    description: "Only approved services appear in customer search results.",
+    icon: Plus,
+    title: "Publish a new service",
+    description: "Add photos, transparent pricing, service modes and your service area.",
     phase: "5",
+    href: "/dashboard/technician/services/new",
+    actionLabel: "Add service",
   },
   {
     icon: ClipboardList,
@@ -48,9 +52,9 @@ export default async function TechnicianDashboard() {
       <AccountSummary user={session.user} />
 
       <section>
-        <h2 className="font-heading text-lg font-semibold">Your toolkit is on the way</h2>
+        <h2 className="font-heading text-lg font-semibold">Your toolkit</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Service management and approval are added in the next phases.
+          Service management is live. New listings wait for admin approval before going public.
         </p>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {NEXT_STEPS.map((step) => (
