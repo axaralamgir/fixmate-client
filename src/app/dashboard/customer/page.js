@@ -13,12 +13,16 @@ const NEXT_STEPS = [
     title: "Browse approved services",
     description: "Compare verified technicians by category, price and service area.",
     phase: "4",
+    href: "/services",
+    actionLabel: "Browse services",
   },
   {
     icon: CalendarCheck,
     title: "Track your repair requests",
-    description: "Follow each booking from request to completion in one place.",
+    description: "Review your requests and cancel one while it is still awaiting acceptance.",
     phase: "6",
+    href: "/dashboard/customer/bookings",
+    actionLabel: "View bookings",
   },
   {
     icon: CreditCard,
@@ -50,7 +54,7 @@ export default async function CustomerDashboard() {
       <section>
         <h2 className="font-heading text-lg font-semibold">What comes next</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          These tools are being built in the upcoming phases.
+          Requesting and tracking repairs is ready; payments arrive in a later phase.
         </p>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {NEXT_STEPS.map((step) => (

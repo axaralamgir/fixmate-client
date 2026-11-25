@@ -31,6 +31,8 @@ const META = [
 
 export default function ServiceDetail({ service, user }) {
   const isCustomer = user?.role === "customer";
+  const requestPath = `/services/${encodeURIComponent(service.id)}/request`;
+  const signInPath = `/sign-in?redirectTo=${encodeURIComponent(requestPath)}`;
 
   return (
     <div className="space-y-8">
@@ -107,10 +109,7 @@ export default function ServiceDetail({ service, user }) {
             </CardContent>
             <CardFooter className="flex-col items-stretch gap-3">
               {isCustomer ? (
-                <ButtonLink
-                  href={`/dashboard/customer?service=${encodeURIComponent(service.id)}`}
-                  className="h-10 w-full"
-                >
+                <ButtonLink href={requestPath} className="h-10 w-full">
                   Request this repair
                 </ButtonLink>
               ) : (
@@ -122,7 +121,7 @@ export default function ServiceDetail({ service, user }) {
                   </p>
                   {!user ? (
                     <div className="mt-3 flex flex-wrap justify-center gap-2">
-                      <ButtonLink href="/sign-in" className="h-9">
+                      <ButtonLink href={signInPath} className="h-9">
                         Sign in
                       </ButtonLink>
                       <ButtonLink href="/sign-up" variant="outline" className="h-9">

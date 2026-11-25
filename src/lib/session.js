@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { auth } from "@/lib/auth";
 import { ROLE_DASHBOARD } from "@/lib/constants";
+import { signInHref } from "@/lib/redirect";
 
 /**
  * Data access layer for the current session.
@@ -14,11 +15,11 @@ export const getSession = cache(async () => {
   return auth.api.getSession({ headers: await headers() });
 });
 
-export async function requireSession() {
+export async function requireSession(returnTo) {
   const session = await getSession();
 
   if (!session?.user) {
-    redirect("/sign-in");
+    redirect(signInHref(returnTo));
   }
 
   return session;
@@ -26,10 +27,14 @@ export async function requireSession() {
 
 /**
  * Allows only the given roles; everyone else is sent to their own dashboard
- * instead of seeing someone else's data.
+ * instead of seeing someone else's data. A trailing options object can carry a
+ * same-site path so unauthenticated visitors return there after signing in.
  */
-export async function requireRole(...roles) {
-  const session = await requireSession();
+export async function requireRole(...args) {
+  const last = args.at(-1);
+  const options = last && typeof last === "object" ? args.pop() : {};
+  const roles = args;
+  const session = await requireSession(options.redirectTo);
 
   if (!roles.includes(session.user.role)) {
     redirect(ROLE_DASHBOARD[session.user.role] ?? "/sign-in");

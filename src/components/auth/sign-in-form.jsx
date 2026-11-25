@@ -14,9 +14,10 @@ import { validateSignIn } from "@/lib/validation";
 
 const initialForm = { email: "", password: "" };
 
-export function SignInForm() {
+export function SignInForm({ redirectTo }) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
+  const destination = redirectTo || "/dashboard";
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -24,9 +25,10 @@ export function SignInForm() {
 
   useEffect(() => {
     if (session) {
-      router.replace("/dashboard");
+      router.replace(destination);
+      router.refresh();
     }
-  }, [session, router]);
+  }, [session, router, destination]);
 
   const update = (field) => (event) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -59,7 +61,7 @@ export function SignInForm() {
     }
 
     toast.success("Signed in successfully.");
-    router.replace("/dashboard");
+    router.replace(destination);
     router.refresh();
   };
 

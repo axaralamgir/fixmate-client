@@ -39,6 +39,20 @@ export const BOOKING_STATUSES = [
 
 export const PAYMENT_STATUSES = ["unpaid", "paid"];
 
+export const BOOKING_STATUS_LABELS = {
+  requested: "Requested",
+  accepted: "Accepted",
+  rejected: "Rejected",
+  "in-progress": "In progress",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+export const PAYMENT_STATUS_LABELS = {
+  unpaid: "Unpaid",
+  paid: "Paid",
+};
+
 export const CONTACT = {
   email: "support@fixmate.app",
   phone: "+880 1700 000 000",

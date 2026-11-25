@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgeCheck, LayoutDashboard, Wrench } from "lucide-react";
+import { BadgeCheck, CalendarCheck, LayoutDashboard, Wrench } from "lucide-react";
 
 import Logo from "@/components/shared/logo";
 import UserMenu from "@/components/shared/user-menu";
@@ -11,6 +11,11 @@ import { ROLE_DASHBOARD, ROLE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const WORKSPACE_LINKS = {
+  customer: {
+    href: "/dashboard/customer/bookings",
+    label: "My bookings",
+    icon: CalendarCheck,
+  },
   technician: {
     href: "/dashboard/technician/services",
     label: "My services",
