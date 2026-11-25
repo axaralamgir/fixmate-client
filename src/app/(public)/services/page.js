@@ -4,7 +4,7 @@ import SectionHeading from "@/components/shared/section-heading";
 import ServiceFilters from "@/components/services/service-filters";
 import ServiceGrid from "@/components/services/service-grid";
 import ServicesPageSkeleton from "@/components/services/services-page-skeleton";
-import { SERVICE_CATEGORIES, SERVICE_MODES } from "@/lib/constants";
+import { SERVICE_CATEGORIES, SERVICE_MODES, SERVICE_SORTS } from "@/lib/constants";
 import { getPublicServices } from "@/lib/services";
 
 export const metadata = {
@@ -14,26 +14,22 @@ export const metadata = {
 };
 
 async function ServicesContent({ searchParams }) {
-  const { category, mode, q } = await searchParams;
+  const { category, mode, q, sort } = await searchParams;
 
   const activeCategory = SERVICE_CATEGORIES.includes(category) ? category : "";
   const activeMode = SERVICE_MODES.includes(mode) ? mode : "";
   const query = typeof q === "string" ? q.trim().slice(0, 80) : "";
+  const activeSort = SERVICE_SORTS.includes(sort) ? sort : "newest";
 
-  let services = await getPublicServices({ category: activeCategory, limit: 50 });
-
-  if (activeMode) {
-    services = services.filter((service) => service.serviceMode === activeMode);
-  }
-
-  if (query) {
-    const needle = query.toLowerCase();
-    services = services.filter((service) =>
-      [service.title, service.description, service.category, service.technicianName].some((value) =>
-        String(value ?? "").toLowerCase().includes(needle),
-      ),
-    );
-  }
+  // Express and MongoDB own filtering, searching and sorting. The page only
+  // passes normalized URL values through and renders the returned result.
+  const services = await getPublicServices({
+    category: activeCategory,
+    mode: activeMode,
+    query,
+    sort: activeSort,
+    limit: 50,
+  });
 
   return (
     <div className="container-page py-12 sm:py-16">
@@ -44,7 +40,12 @@ async function ServicesContent({ searchParams }) {
       />
 
       <div className="mt-8">
-        <ServiceFilters category={activeCategory} mode={activeMode} query={query} />
+        <ServiceFilters
+          category={activeCategory}
+          mode={activeMode}
+          query={query}
+          sort={activeSort}
+        />
       </div>
 
       <div className="mt-7 flex flex-wrap items-center justify-between gap-3">

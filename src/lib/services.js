@@ -15,13 +15,22 @@ const parseServices = async (response) => {
  * Public service reads are cached so the static shell can render without
  * waiting on Express. Tag them so admin approval changes can invalidate them.
  */
-export async function getPublicServices({ category = "", limit = 24 } = {}) {
+export async function getPublicServices({
+  category = "",
+  mode = "",
+  query = "",
+  sort = "newest",
+  limit = 24,
+} = {}) {
   "use cache";
   cacheLife("minutes");
   cacheTag("services");
 
   const params = new URLSearchParams();
   if (category) params.set("category", category);
+  if (mode) params.set("mode", mode);
+  if (query) params.set("q", query);
+  if (sort) params.set("sort", sort);
   if (limit) params.set("limit", String(limit));
 
   try {

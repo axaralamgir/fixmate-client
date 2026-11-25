@@ -4,27 +4,41 @@ import { Search, X } from "lucide-react";
 import CategoryIcon from "@/components/shared/category-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SERVICE_CATEGORIES, SERVICE_MODES } from "@/lib/constants";
+import {
+  SERVICE_CATEGORIES,
+  SERVICE_MODES,
+  SERVICE_SORT_OPTIONS,
+} from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-function buildHref({ category, mode, query }) {
+function buildHref({ category, mode, query, sort }) {
   const params = new URLSearchParams();
   if (category) params.set("category", category);
   if (mode) params.set("mode", mode);
   if (query) params.set("q", query);
+  if (sort && sort !== "newest") params.set("sort", sort);
   const search = params.toString();
   return `/services${search ? `?${search}` : ""}`;
 }
 
-export default function ServiceFilters({ category = "", mode = "", query = "" }) {
-  const hasFilters = Boolean(category || mode || query);
+export default function ServiceFilters({
+  category = "",
+  mode = "",
+  query = "",
+  sort = "newest",
+}) {
+  const hasFilters = Boolean(category || mode || query || sort !== "newest");
 
   return (
     <section
       aria-label="Filter services"
       className="rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5"
     >
-      <form action="/services" method="get" className="grid gap-3 md:grid-cols-[1fr_auto_auto]">
+      <form
+        action="/services"
+        method="get"
+        className="grid gap-3 md:grid-cols-[1fr_auto_auto_auto]"
+      >
         {category ? <input type="hidden" name="category" value={category} /> : null}
 
         <div className="relative">
@@ -55,6 +69,19 @@ export default function ServiceFilters({ category = "", mode = "", query = "" })
           ))}
         </select>
 
+        <select
+          name="sort"
+          defaultValue={sort}
+          aria-label="Sort services"
+          className="h-10 rounded-lg border border-input bg-background px-3 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          {SERVICE_SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+
         <Button type="submit" className="h-10 px-4">
           Apply filters
         </Button>
@@ -62,7 +89,7 @@ export default function ServiceFilters({ category = "", mode = "", query = "" })
 
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border/70 pt-5">
         <Link
-          href={buildHref({ category: "", mode, query })}
+          href={buildHref({ category: "", mode, query, sort })}
           aria-current={!category ? "true" : undefined}
           className={cn(
             "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
@@ -78,7 +105,7 @@ export default function ServiceFilters({ category = "", mode = "", query = "" })
           return (
             <Link
               key={item}
-              href={buildHref({ category: item, mode, query })}
+              href={buildHref({ category: item, mode, query, sort })}
               aria-current={active ? "true" : undefined}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
