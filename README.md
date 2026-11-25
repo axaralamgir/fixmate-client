@@ -179,6 +179,14 @@ Stripe checkout can be tested.
 | Technician | `demo.tech1@fixmate.app`     | `Technician@123` |
 | Technician | `demo.tech2@fixmate.app`     | `Technician@123` |
 
+## Deployment verification
+
+`npm run verify:deployment` checks API health, JWKS, CORS, public routes, service
+detail, the custom 404 and all three role dashboards in one read-only pass. It
+uses `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_API_URL`; for a deployed stack set
+`PHASE12_APP_URL` and `PHASE12_API_URL` instead. All eight checks passed against
+the local development stack.
+
 ## Cache invalidation
 
 Public service pages are cached with the `services` tag. Express calls
@@ -196,3 +204,4 @@ public cache. The secret must match `server/.env`.
 | `npm run seed:admin`| Create/promote the admin account |
 | `npm run seed:demo` | Create/refresh connected demo data |
 | `npm run seed:all`  | Run admin + demo seeds in order |
+| `npm run verify:deployment` | Smoke-test a local or deployed stack |
