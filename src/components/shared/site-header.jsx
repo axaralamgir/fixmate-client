@@ -17,7 +17,7 @@ import {
 import { CONTACT, NAV_LINKS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-import ButtonLink from "./button-link";
+import { AuthNav, AuthNavMobile } from "./auth-nav";
 import Logo from "./logo";
 
 const isActivePath = (pathname, href) =>
@@ -79,15 +79,7 @@ export default function SiteHeader() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2 md:flex">
-            <ButtonLink variant="ghost" className="h-9 px-3" href="/sign-in">
-              Sign in
-            </ButtonLink>
-            <ButtonLink className="h-9 px-4" href="/sign-up">
-              Get started
-              <ArrowRight data-icon="inline-end" />
-            </ButtonLink>
-          </div>
+          <AuthNav />
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
@@ -130,12 +122,7 @@ export default function SiteHeader() {
               </nav>
 
               <SheetFooter className="border-t">
-                <ButtonLink className="h-10" href="/sign-up" onClick={close}>
-                  Get started
-                </ButtonLink>
-                <ButtonLink variant="outline" className="h-10" href="/sign-in" onClick={close}>
-                  Sign in
-                </ButtonLink>
+                <AuthNavMobile onNavigate={close} />
                 <p className="pt-2 text-center text-xs text-muted-foreground">
                   Need help?{" "}
                   <a
