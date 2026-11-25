@@ -125,6 +125,20 @@ tampered with; page-level guards only shape the UI.
 Live checkout requires `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in
 `server/.env`; the client needs no Stripe key.
 
+## Phase 10 service discovery challenges
+
+- `/services` sends `category`, `mode`, `q` and `sort` to Express. Search,
+  filtering and sorting are performed in MongoDB; the page no longer contains
+  client-side `.filter()` calls for service results.
+- Sort choices are `Newest first`, `Price: low to high` and `Price: high to low`.
+  The form and category chips preserve every active parameter, so the URL
+  remains a shareable, reloadable description of the current result set.
+- Homepage category cards link to `/services?category=...`, opening a
+  server-prefiltered directory.
+- Browser verification confirmed that a combined URL loads the expected
+  service, changing sort preserves category/mode/search, and reloading the page
+  keeps the same URL and form values with no console errors.
+
 ## Cache invalidation
 
 Public service pages are cached with the `services` tag. Express calls
