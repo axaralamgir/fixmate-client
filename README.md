@@ -126,7 +126,8 @@ tampered with; page-level guards only shape the UI.
   payments; no client-supplied payment status is ever written.
 
 Live checkout requires `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in
-`server/.env`; the client needs no Stripe key.
+`server/.env`; the client needs no Stripe key. The local flow is verified with
+the Stripe CLI forwarding signed events to the Express webhook.
 
 ## Phase 10 service discovery challenges
 
