@@ -96,6 +96,8 @@ const expectStatus = (actual, expected, label, body) => {
 const cookieHeader = (cookies) =>
   [...cookies].map(([name, value]) => `${name}=${value}`).join("; ");
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 const signIn = async (account) => {
   const cookies = new Map();
   const collect = (response) => {
@@ -108,11 +110,21 @@ const signIn = async (account) => {
     }
   };
 
-  const signInResponse = await fetch(`${APP_URL}/api/auth/sign-in/email`, {
+  // Production enforces Better Auth's 3 sign-ins per 10 seconds. Wait for the
+  // window to roll over instead of weakening the limit.
+  let signInResponse = await fetch(`${APP_URL}/api/auth/sign-in/email`, {
     method: "POST",
     headers: { "content-type": "application/json", origin: APP_URL },
     body: JSON.stringify({ email: account.email, password: account.password }),
   });
+  if (signInResponse.status === 429) {
+    await sleep(11_000);
+    signInResponse = await fetch(`${APP_URL}/api/auth/sign-in/email`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: APP_URL },
+      body: JSON.stringify({ email: account.email, password: account.password }),
+    });
+  }
   collect(signInResponse);
   expectStatus(
     signInResponse.status,
@@ -218,10 +230,16 @@ const ownerIsTech1 = String(testService.technicianId) === String(technicianUser.
 const ownerAccount = ownerIsTech1 ? ACCOUNTS.technician : ACCOUNTS.otherTechnician;
 const wrongOwnerAccount = ownerIsTech1 ? ACCOUNTS.otherTechnician : ACCOUNTS.technician;
 
-// Sign in after the database lookup so a misconfiguration fails fast.
+// Sign in after the database lookup so a misconfiguration fails fast. The
+// 3-per-10s production limit applies across accounts, so pause between groups.
 const tokens = {};
+let signInCount = 0;
 for (const [key, account] of Object.entries(ACCOUNTS)) {
+  if (signInCount > 0 && signInCount % 3 === 0) {
+    await sleep(11_000);
+  }
   tokens[key] = await signIn(account);
+  signInCount += 1;
 }
 const ownerToken = ownerIsTech1 ? tokens.technician : tokens.otherTechnician;
 const wrongOwnerToken = ownerIsTech1 ? tokens.otherTechnician : tokens.technician;

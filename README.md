@@ -188,11 +188,20 @@ Stripe checkout can be tested.
 
 ## Deployment verification
 
+Production deployment:
+
+- Frontend: <https://fixmate-client-beryl.vercel.app>
+- API: <https://fixmate-api-uan2.onrender.com>
+
 `npm run verify:deployment` checks API health, JWKS, CORS, public routes, service
 detail, the custom 404 and all three role dashboards in one read-only pass. It
 uses `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_API_URL`; for a deployed stack set
 `PHASE12_APP_URL` and `PHASE12_API_URL` instead. All eight checks passed against
-the local development stack.
+the local development stack and against the production deployment.
+
+`npm run verify:challenges` re-runs the 34 Phase 10 checks. Production enforces
+Better Auth's three sign-ins per ten seconds, so the script waits for that window
+between account batches. All 34 checks passed against both stacks.
 
 ## Cache invalidation
 
