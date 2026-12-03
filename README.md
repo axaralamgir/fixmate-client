@@ -142,6 +142,12 @@ the Stripe CLI forwarding signed events to the Express webhook.
 - Browser verification confirmed that a combined URL loads the expected
   service, changing sort preserves category/mode/search, and reloading the page
   keeps the same URL and form values with no console errors.
+- `npm run verify:challenges` re-runs all four assignment challenges as 34 API
+  checks. It signs in as the seeded roles, creates one temporary `demo.customer3`
+  booking through the API, drives it through the full status pipeline, and
+  deletes it with its payments in a cleanup step; database counts are asserted
+  unchanged. Challenge 4 confirms webhook signature rejection and no payment on
+  rejected requests.
 
 ## Phase 11 loading, errors and demo data
 
