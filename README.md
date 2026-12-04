@@ -203,6 +203,19 @@ the local development stack and against the production deployment.
 Better Auth's three sign-ins per ten seconds, so the script waits for that window
 between account batches. All 34 checks passed against both stacks.
 
+### Serverless runtime notes
+
+- Better Auth shares one explicitly connected `MongoClient` per serverless
+  instance, cached on `globalThis`. The MongoDB driver permanently closes a
+  client after a failed first connection, so a cached, destroyed client is
+  detected and replaced instead of returning `Topology is closed` forever.
+- The free Render API sleeps after about 15 minutes idle. Server-side dashboard
+  reads allow 30 seconds per attempt and retry once, which absorbs the cold start
+  without exposing a client-supplied state change.
+- After signup or sign-in the browser goes straight to the role dashboard
+  (`/dashboard/customer`, `/dashboard/technician`, `/dashboard/admin`). `/dashboard`
+  still redirects by role as a fallback, but new sessions never hop through it.
+
 ## Cache invalidation
 
 Public service pages are cached with the `services` tag. Express calls
