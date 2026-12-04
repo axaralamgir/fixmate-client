@@ -10,6 +10,7 @@ import AuthField from "@/components/auth/auth-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { ROLE_DASHBOARD } from "@/lib/constants";
 import { passwordChecks, validateSignUp } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 
@@ -45,8 +46,8 @@ export function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (session) {
-      router.replace("/dashboard");
+    if (session?.user) {
+      router.replace(ROLE_DASHBOARD[session.user.role] ?? "/dashboard");
     }
   }, [session, router]);
 
@@ -80,8 +81,9 @@ export function SignUpForm() {
     }
 
     toast.success("Account created. Welcome to FixMate!");
-    router.replace("/dashboard");
-    router.refresh();
+    // Go straight to the role dashboard the server created for this account.
+    // Public signup can only produce customer or technician accounts.
+    router.replace(ROLE_DASHBOARD[form.role] ?? "/dashboard");
   };
 
   return (

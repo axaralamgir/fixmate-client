@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 import { ROLE_DASHBOARD } from "@/lib/constants";
 import { signInHref } from "@/lib/redirect";
 
@@ -12,6 +12,7 @@ import { signInHref } from "@/lib/redirect";
  * cookie-backed session stays authoritative on the server.
  */
 export const getSession = cache(async () => {
+  const auth = await getAuth();
   return auth.api.getSession({ headers: await headers() });
 });
 

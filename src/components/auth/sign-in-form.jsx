@@ -10,23 +10,25 @@ import AuthField from "@/components/auth/auth-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { ROLE_DASHBOARD } from "@/lib/constants";
 import { validateSignIn } from "@/lib/validation";
 
 const initialForm = { email: "", password: "" };
 
+const roleDashboard = (user) => ROLE_DASHBOARD[user?.role] ?? "/dashboard";
+
 export function SignInForm({ redirectTo }) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
-  const destination = redirectTo || "/dashboard";
+  const destination = redirectTo || null;
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (session) {
-      router.replace(destination);
-      router.refresh();
+    if (session?.user) {
+      router.replace(destination ?? roleDashboard(session.user));
     }
   }, [session, router, destination]);
 
@@ -43,7 +45,7 @@ export function SignInForm({ redirectTo }) {
     }
 
     setSubmitting(true);
-    const { error } = await authClient.signIn.email({
+    const { data, error } = await authClient.signIn.email({
       email: form.email.trim(),
       password: form.password,
       rememberMe: true,
@@ -61,8 +63,7 @@ export function SignInForm({ redirectTo }) {
     }
 
     toast.success("Signed in successfully.");
-    router.replace(destination);
-    router.refresh();
+    router.replace(destination ?? roleDashboard(data?.user));
   };
 
   return (

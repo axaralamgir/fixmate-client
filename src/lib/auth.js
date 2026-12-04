@@ -13,30 +13,52 @@ const SELF_SIGNUP_ROLES = ["customer", "technician"];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * One MongoClient per process. Reusing it across HMR reloads avoids leaking
- * connection pools during development.
+ * One MongoClient per serverless instance, cached on the global object so
+ * every server bundle in that instance shares it. The client is explicitly
+ * connected before Better Auth is created: the MongoDB driver permanently
+ * closes a client whose first connection attempt fails, which previously left
+ * warm Vercel instances returning "Topology is closed" for every new session.
  */
 const globalForMongo = globalThis;
 
-const createMongoConnection = () => {
+const MONGO_OPTIONS = {
+  maxPoolSize: 5,
+  minPoolSize: 0,
+  maxIdleTimeMS: 30_000,
+  serverSelectionTimeoutMS: 5_000,
+  connectTimeoutMS: 5_000,
+  socketTimeoutMS: 45_000,
+};
+
+const createMongoConnection = async () => {
   if (!process.env.MONGODB_URI) {
     throw new Error("MONGODB_URI is missing from client/.env.local");
   }
 
-  const client = new MongoClient(process.env.MONGODB_URI);
+  const client = new MongoClient(process.env.MONGODB_URI, MONGO_OPTIONS);
+
+  try {
+    await client.connect();
+  } catch (error) {
+    await client.close().catch(() => {});
+    throw error;
+  }
+
   return {
     client,
     db: client.db(process.env.DATABASE_NAME || "fixmate"),
   };
 };
 
-const mongo = globalForMongo.__fixmateMongo ?? createMongoConnection();
+const isConnectionUsable = (record) => {
+  if (!record?.auth) return false;
+  // `topology` is a driver internal. It is only checked when present so a
+  // future driver version cannot force a reconnect on every request.
+  const topology = record.client?.topology;
+  return !topology || !topology.isDestroyed();
+};
 
-if (process.env.NODE_ENV !== "production") {
-  globalForMongo.__fixmateMongo = mongo;
-}
-
-export const auth = betterAuth({
+const createAuth = (mongo) => betterAuth({
   appName: "FixMate",
   baseURL: APP_URL,
   secret: process.env.BETTER_AUTH_SECRET,
@@ -139,4 +161,35 @@ export const auth = betterAuth({
   ],
 });
 
-export const db = mongo.db;
+const connectAuth = async () => {
+  const mongo = await createMongoConnection();
+  return { ...mongo, auth: createAuth(mongo) };
+};
+
+/**
+ * Returns a Better Auth instance backed by a live MongoClient. If an instance
+ * has closed its topology, the next request reconnects instead of reusing a
+ * permanently broken client.
+ */
+export const getAuth = async () => {
+  const cached = globalForMongo.__fixmateAuth;
+  if (isConnectionUsable(cached)) {
+    return cached.auth;
+  }
+
+  let pending = globalForMongo.__fixmateAuthPromise;
+  if (!pending) {
+    pending = connectAuth();
+    globalForMongo.__fixmateAuthPromise = pending;
+  }
+
+  try {
+    const record = await pending;
+    globalForMongo.__fixmateAuth = record;
+    return record.auth;
+  } finally {
+    if (globalForMongo.__fixmateAuthPromise === pending) {
+      delete globalForMongo.__fixmateAuthPromise;
+    }
+  }
+};
